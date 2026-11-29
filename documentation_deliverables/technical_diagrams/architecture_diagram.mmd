@@ -6,8 +6,8 @@ flowchart TD
     end
 
     subgraph APILayer["Backend REST API (Flask)"]
-        ViteProxy["Vite Dev Reverse Proxy (:5173 -> :5000)"]
-        CORS["Strict CORS Allowlist (localhost:5173)"]
+        ViteProxy["HTTPS Gateway<br/>Production: Vercel frontend -> Railway API<br/>Local dev: Vite proxy :5173 -> :5000"]
+        CORS["Strict CORS Allowlist (Vercel origin / localhost:5173)"]
         AuthBP["Auth Blueprint (/api/auth)"]
         AdminBP["Admin Blueprint (/api/admin)"]
         DocBP["Document Blueprint (/api/documents)"]

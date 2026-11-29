@@ -15,15 +15,16 @@ flowchart TD
     end
 
     subgraph APILayer["Backend REST API (Flask)"]
-        ViteProxy["Vite Dev Reverse Proxy (:5173 -> :5000)"]
-        CORS["Strict CORS Allowlist (localhost:5173)"]
+        ViteProxy["HTTPS Gateway<br/>Production: Vercel frontend -> Railway API<br/>Local dev: Vite proxy :5173 -> :5000"]
+        CORS["Strict CORS Allowlist (Vercel origin / localhost:5173)"]
         AuthBP["Auth Blueprint (/api/auth)"]
         AdminBP["Admin Blueprint (/api/admin)"]
         DocBP["Document Blueprint (/api/documents)"]
         AuditBP["Audit Blueprint (/api/audit)"]
-        
+        AttackBP["Attack Lab Blueprint (/api/attacks)"]
+
         Axios --> ViteProxy --> CORS
-        CORS --> AuthBP & AdminBP & DocBP & AuditBP
+        CORS --> AuthBP & AdminBP & DocBP & AuditBP & AttackBP
     end
 
     subgraph SecurityCore["Core Cryptographic & Authorization Services"]
@@ -37,6 +38,8 @@ flowchart TD
         AuthBP & AdminBP & DocBP & AuditBP --> CryptoSvc
         CryptoSvc --> BSW07 & Hybrid & KeyStore & AuditChain
         AuthBP --> AuthUtil
+        AttackSim["AttackSimulator (sandbox authority)"]
+        AttackBP --> AttackSim
     end
 
     subgraph StorageLayer["Persistence & Storage Layer"]

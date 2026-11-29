@@ -32,6 +32,16 @@ TOTAL_TESTS = 75  # 17 crypto + 18 API + 10 revocation + 14 hardening + 16 attac
 
 SCREENSHOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                               "documentation_deliverables", "screenshots", "ss")
+DIAGRAM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "documentation_deliverables", "technical_diagrams", "png")
+# Rendered from the Mermaid sources in technical_diagrams/*.mmd (Appendix B).
+WORKFLOW_DIAGRAMS = [
+    ("auth_workflow.png", "Sequence diagram: login, PBKDF2 password check, asynchronous key re-issue at the next login, HMAC session token and audit events."),
+    ("upload_encryption_workflow.png", "Sequence diagram: plaintext upload to ciphertext. AES-256-GCM encrypts the file (DEM) and CP-ABE wraps the key under the access policy (KEM)."),
+    ("decryption_workflow.png", "Sequence diagram: ciphertext back to plaintext. The user's password unwraps their CP-ABE key, which decrypts only if their attributes satisfy the policy."),
+    ("revocation_workflow.png", "Sequence diagram: epoch-based revocation. Advance the epoch, re-encrypt documents under Epoch:N+1 and re-issue keys at each user's next login."),
+    ("audit_chain_workflow.png", "Data-flow diagram: HMAC-SHA256 audit chain. Each record carries the previous record's hash, so any modification, swap or deletion is detected."),
+]
 LIVE_APP_URL = "https://securevault-nine-rho.vercel.app"
 LIVE_API_URL = "https://securevault-backend-production-8c4610c9.up.railway.app/api"
 GITHUB_URL = "https://github.com/i242034-star/securevault"
@@ -460,6 +470,21 @@ def build_docx_report(filepath):
     add_bullet("2. API & Gateway Layer: Flask application factory registering modular blueprints (/api/auth, /api/admin, /api/documents, /api/audit, /api/attacks). Enforces strict CORS origin allowlists and JWT bearer token authorization.", bold_prefix="Layer 2: ")
     add_bullet("3. Core Cryptographic Services: Singleton orchestrator (CryptoService) managing CharmEngine (BSW07 CP-ABE), HybridCipher (KEM/DEM), KeyStore (PBKDF2/AES envelope encryption), and AuditChain (HMAC logging).", bold_prefix="Layer 3: ")
     add_bullet("4. Persistence Layer: SQLite database (securevault.db) storing structured relations and audit logs, paired with secure filesystem storage for encrypted ciphertext blobs (/storage/encrypted/) and authority parameters (/storage/keys/).", bold_prefix="Layer 4: ")
+    arch_png = os.path.join(DIAGRAM_DIR, "architecture_diagram.png")
+    if os.path.exists(arch_png):
+        add_p("Figure 11.1 shows how these layers connect. The data-flow and sequence diagrams for login, upload/encryption, "
+              "decryption, revocation and the audit chain are in Appendix B.")
+        pic = doc.add_paragraph()
+        pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pic.paragraph_format.keep_with_next = True
+        pic.add_run().add_picture(arch_png, width=Inches(6.3))
+        cap = doc.add_paragraph()
+        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap.paragraph_format.space_after = Pt(14)
+        r_cap = cap.add_run("Figure 11.1: SecureVault system architecture (React frontend on Vercel, Flask API on Railway, CP-ABE crypto core, storage).")
+        r_cap.italic = True
+        r_cap.font.size = Pt(9.5)
+        r_cap.font.color.rgb = DARK_GRAY
 
     # =========================================================================
     # 12. TECHNOLOGIES AND TOOLS USED
@@ -468,7 +493,7 @@ def build_docx_report(filepath):
     add_table_data(
         ["Component", "Technology / Library", "Version / Standard", "Role in Project"],
         [
-            ["CP-ABE Library", "Charm-Crypto (Stanford PBC)", "v0.63 / PBC 0.5.14 / BN254", "Bilinear pairings, polynomial secret sharing, BSW07 scheme."],
+            ["CP-ABE Library", "Charm-Crypto (Stanford PBC)", "0.63 (commit b2db00b) / PBC 0.5.14 / BN254", "Bilinear pairings, polynomial secret sharing, BSW07 scheme."],
             ["Symmetric Crypto", "PyCryptodome", "v4.4.0 (AES-256-GCM)", "Authenticated document payload encryption and envelope KEKs."],
             ["Backend Framework", "Python / Flask", "Python 3.12 / Flask 3.0", "REST API architecture, routing blueprints, error handlers."],
             ["CORS Security", "Flask-CORS", "v4.0.0", "Strict cross-origin request validation (no wildcard origins)."],
@@ -997,6 +1022,29 @@ def build_docx_report(filepath):
             cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
             cap.paragraph_format.space_after = Pt(14)
             r_cap = cap.add_run(f"Figure A.{i}: {caption}")
+            r_cap.italic = True
+            r_cap.font.size = Pt(9.5)
+            r_cap.font.color.rgb = DARK_GRAY
+
+    # =========================================================================
+    # APPENDIX B. DATA-FLOW AND SEQUENCE DIAGRAMS
+    # =========================================================================
+    flows = [(f, c) for f, c in WORKFLOW_DIAGRAMS if os.path.exists(os.path.join(DIAGRAM_DIR, f))]
+    if flows:
+        doc.add_page_break()
+        add_h1("Appendix B. Data-Flow and Sequence Diagrams")
+        add_p("These diagrams trace how data moves from plaintext to ciphertext and back across the client, API, crypto core "
+              "and storage boundaries. They are rendered from the Mermaid sources in documentation_deliverables/technical_diagrams/, "
+              "which GitHub also displays.")
+        for i, (fname, caption) in enumerate(flows, start=1):
+            pic = doc.add_paragraph()
+            pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            pic.paragraph_format.keep_with_next = True
+            pic.add_run().add_picture(os.path.join(DIAGRAM_DIR, fname), width=Inches(6.3))
+            cap = doc.add_paragraph()
+            cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            cap.paragraph_format.space_after = Pt(14)
+            r_cap = cap.add_run(f"Figure B.{i}: {caption}")
             r_cap.italic = True
             r_cap.font.size = Pt(9.5)
             r_cap.font.color.rgb = DARK_GRAY
