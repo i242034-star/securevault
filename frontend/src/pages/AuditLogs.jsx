@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { auditAPI } from '../api'
+import { parseServerDate } from '../time'
 import { PageHeader, Spinner, Alert, EmptyState, StatusBadge } from '../components/ui'
 
 const ACTION_COLORS = {
@@ -219,7 +220,7 @@ export default function AuditLogs() {
                   <tr key={log.id} className={`border-b border-slate-800/40 hover:bg-slate-800/30 transition-colors ${i % 2 ? 'bg-slate-900/30' : ''}`}>
                     <td className="px-4 py-3 text-cyan-400 font-mono font-semibold">#{log.sequence_number ?? log.id}</td>
                     <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
-                      {new Date(log.timestamp).toLocaleString()}
+                      {parseServerDate(log.timestamp).toLocaleString()}
                     </td>
                     <td className="px-4 py-3 text-white font-medium">{log.username}</td>
                     <td className="px-4 py-3">

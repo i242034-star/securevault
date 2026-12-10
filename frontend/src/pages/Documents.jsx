@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { documentsAPI } from '../api'
+import { parseServerDate } from '../time'
 import { PageHeader, Spinner, Alert, EmptyState, Modal } from '../components/ui'
 
 export default function Documents() {
@@ -174,7 +175,7 @@ export default function Documents() {
                     {doc.uploader_username}
                   </td>
                   <td className="px-4 py-4 text-slate-400 hidden lg:table-cell text-xs">
-                    {new Date(doc.created_at).toLocaleDateString()}
+                    {parseServerDate(doc.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-4">
                     <span className="text-xs font-mono text-cyan-600 bg-cyan-500/5 border border-cyan-500/15 px-2 py-1 rounded">

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { adminAPI, documentsAPI } from '../api'
+import { parseServerDate } from '../time'
 import { PageHeader, Spinner, Alert, EmptyState, StatusBadge } from '../components/ui'
 
 const ROLE_OPTIONS = ['Role:Engineer', 'Role:Manager', 'Role:Student', 'Role:Analyst']
@@ -401,7 +402,7 @@ export default function AdminDashboard() {
                       <StatusBadge value={epochInfo?.status ?? 'COMPLETED'} />
                     </h3>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Last advanced: {epochInfo?.created_at ? new Date(epochInfo.created_at).toLocaleString() : 'System initialization'} · by {epochInfo?.initiated_by}
+                      Last advanced: {epochInfo?.created_at ? parseServerDate(epochInfo.created_at).toLocaleString() : 'System initialization'} · by {epochInfo?.initiated_by}
                     </p>
                   </div>
                 </div>
@@ -937,7 +938,7 @@ export default function AdminDashboard() {
                       <span className="text-sm font-medium text-white">Version {k.version}</span>
                       <StatusBadge value={k.is_active ? 'ACTIVE' : 'DENIED'} />
                     </div>
-                    <p className="text-xs text-slate-500">{new Date(k.issued_at).toLocaleString()}</p>
+                    <p className="text-xs text-slate-500">{parseServerDate(k.issued_at).toLocaleString()}</p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {(typeof k.bound_attributes === 'string'
                         ? JSON.parse(k.bound_attributes)

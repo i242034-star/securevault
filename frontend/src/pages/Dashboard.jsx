@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { documentsAPI, auditAPI } from '../api'
+import { parseServerDate } from '../time'
 import { PageHeader, StatCard, StatusBadge, Spinner, EmptyState } from '../components/ui'
 
 export default function Dashboard() {
@@ -124,7 +125,7 @@ export default function Dashboard() {
             {activeKey && (
               <div className="pt-2 border-t border-slate-800">
                 <Row label="Key Version" value={`v${activeKey.key_version}`} />
-                <Row label="Key Issued"  value={new Date(activeKey.issued_at).toLocaleDateString()} />
+                <Row label="Key Issued"  value={parseServerDate(activeKey.issued_at).toLocaleDateString()} />
               </div>
             )}
           </div>
@@ -193,7 +194,7 @@ export default function Dashboard() {
                   <div>
                     <p className="text-sm text-white font-medium">{doc.original_filename}</p>
                     <p className="text-xs text-slate-500">
-                      {(doc.file_size / 1024).toFixed(1)} KB · {doc.uploader_username} · {new Date(doc.created_at).toLocaleDateString()}
+                      {(doc.file_size / 1024).toFixed(1)} KB · {doc.uploader_username} · {parseServerDate(doc.created_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
@@ -223,7 +224,7 @@ export default function Dashboard() {
                 <span className="text-slate-300 font-medium">{log.username}</span>
                 <span className="text-slate-500 truncate">{log.details}</span>
                 <span className="text-slate-600 ml-auto whitespace-nowrap">
-                  {new Date(log.timestamp).toLocaleTimeString()}
+                  {parseServerDate(log.timestamp).toLocaleTimeString()}
                 </span>
               </div>
             ))}
